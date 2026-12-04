@@ -1,0 +1,30 @@
+package org.example.project
+
+import kotlin.system.measureTimeMillis
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
+import org.example.project.data.SumberLaporanPalsu
+import org.example.project.model.label
+import org.example.project.model.ringkas
+
+fun main() = runBlocking {
+    val sumber = SumberLaporanPalsu()
+
+    // Coroutines: dua proses bersamaan, targetnya sekitar 1000 ms
+    val waktu = measureTimeMillis {
+        val laporan = async { sumber.ambil(7) }
+        val riwayat = async { sumber.ambilRiwayat(7) }
+        println(laporan.await().ringkas())
+        println(riwayat.await())
+    }
+    println("Selesai dalam $waktu ms")
+
+    // Flow: ikuti perubahan status
+    println("Sebelum collect")
+    sumber.pantau(7)
+        .map { it.status.label() }
+        .collect { println(it) }
+    println("Sesudah collect")
+}
